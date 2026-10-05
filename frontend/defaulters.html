@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Defaulter Registry — AttendEase</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Global Navigation Header -->
+  <header class="app-header"></header>
+
+  <!-- Main Application Wrapper -->
+  <main class="main-wrapper">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Defaulter Registry &amp; Warning Notices</h1>
+        <p class="page-subtitle">Automated threshold detection identifying students strictly below 75% attendance</p>
+      </div>
+
+      <div class="header-actions">
+        <!-- Threshold Selector -->
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <label for="thresholdSelect" style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+            Threshold:
+          </label>
+          <select class="form-select" id="thresholdSelect" style="width: 140px;" aria-label="Attendance Threshold">
+            <option value="75" selected>75.0% (Strict)</option>
+            <option value="70">70.0%</option>
+            <option value="65">65.0%</option>
+            <option value="80">80.0%</option>
+          </select>
+        </div>
+
+        <!-- Course Filter -->
+        <select class="form-select" id="courseFilter" style="min-width: 220px;" aria-label="Filter Course">
+          <option value="">All Courses Combined</option>
+        </select>
+
+        <!-- Print Action -->
+        <button class="btn btn-secondary" id="btnPrintReport">
+          <span>🖨️ Print Notice Board Report</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Defaulter Summary Banner -->
+    <div class="card" style="margin-bottom: 1.5rem; border-left: 4px solid var(--status-danger);">
+      <div class="card-body" style="padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.625rem; margin-bottom: 0.25rem;">
+            <span style="font-size: 1.25rem;">🚨</span>
+            <h2 style="font-size: 1.125rem; font-weight: 700; color: var(--status-danger-text);">
+              Mandatory 75.0% Compliance Rule Active
+            </h2>
+          </div>
+          <p style="font-size: 0.875rem; color: var(--text-muted);">
+            Students with attendance strictly below <strong id="ruleThresholdText">75.0%</strong> are automatically classified as defaulters. Exactly 75.0% remains compliant (SAFE).
+          </p>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div class="tally-pill tally-absent" style="font-size: 0.9375rem; padding: 0.5rem 1.125rem;">
+            <span>Identified Defaulters:</span>
+            <strong id="defaulterCountBadge">0 Students</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Toolbar -->
+    <div class="card" style="margin-bottom: 1.25rem;">
+      <div class="card-body" style="padding: 0.875rem 1.25rem;">
+        <div class="search-box" style="max-width: 440px;">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            id="defaulterSearchInput" 
+            class="form-input search-input" 
+            placeholder="Search defaulters by roll number, student name, or course..."
+            autocomplete="off"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Defaulters Table Card -->
+    <div class="card">
+      <div class="table-responsive">
+        <table class="data-table" id="defaultersTable">
+          <thead>
+            <tr>
+              <th style="width: 110px;">Roll No</th>
+              <th>Student Name</th>
+              <th>Course / Subject</th>
+              <th style="width: 160px; text-align: center;">Lectures Attended</th>
+              <th style="width: 140px; text-align: center;">Current %</th>
+              <th style="width: 130px; text-align: center;">Status</th>
+              <th style="width: 160px; text-align: right;">Official Action</th>
+            </tr>
+          </thead>
+          <tbody id="defaultersTableBody">
+            <tr>
+              <td colspan="7" class="loading-container">
+                <span class="spinner"></span>
+                <span>Auditing attendance records for defaulters...</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Official Defaulter Warning Notice Modal -->
+  <div class="modal-overlay" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle">
+    <div class="modal-box" style="max-width: 620px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="noticeModalTitle">Official Attendance Deficiency Notice</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 1.5rem;">
+        <div class="official-notice-card" id="printableNoticeCard">
+          <div class="notice-institute-header">
+            <div class="notice-institute-name">Dr. G. Y. Pathrikar College of Computer Science &amp; IT</div>
+            <div class="notice-dept-name">Academic Year 2026-2027 — Examination Cell Notice</div>
+            <div class="notice-title-tag">ATTENDANCE DEFICIENCY WARNING</div>
+          </div>
+
+          <div class="notice-grid">
+            <div class="notice-grid-item">
+              <div class="notice-field-label">Student Name</div>
+              <div class="notice-field-value" id="noticeStudentName">--</div>
+            </div>
+            <div class="notice-grid-item">
+              <div class="notice-field-label">Roll Number</div>
+              <div class="notice-field-value" id="noticeRollNo" style="font-family: var(--font-mono); color: var(--primary);">--</div>
+            </div>
+            <div class="notice-grid-item">
+              <div class="notice-field-label">Course / Subject</div>
+              <div class="notice-field-value" id="noticeCourseName">--</div>
+            </div>
+            <div class="notice-grid-item">
+              <div class="notice-field-label">Lectures Record</div>
+              <div class="notice-field-value" id="noticeLecturesTally">--</div>
+            </div>
+          </div>
+
+          <div class="notice-mandate-box">
+            <strong>⚠️ MANDATORY ACTION REQUIRED:</strong><br>
+            The student's attendance (<span id="noticePercentage" style="font-weight: 800; font-size: 1.05rem;">--</span>) is strictly below the statutory university requirement of <span id="noticeThresholdText">75.0%</span>.
+            Under academic regulations, students falling below this threshold are at immediate risk of being debarred from semester examinations.
+            The student must meet the Course Faculty and Head of Department within three (3) working days.
+          </div>
+
+          <div class="notice-signature-row">
+            <div class="notice-sig-line">Course Faculty In-Charge</div>
+            <div class="notice-sig-line">Head of Department</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-close">Close</button>
+        <button type="button" class="btn btn-primary" id="btnPrintSingleNotice">
+          <span>🖨️ Print This Notice</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="/js/defaulters.js"></script>
+</body>
+</html>

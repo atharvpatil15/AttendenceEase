@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Roster — AttendEase</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Global Navigation Header -->
+  <header class="app-header"></header>
+
+  <!-- Main Application Wrapper -->
+  <main class="main-wrapper">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Student Master Roster</h1>
+        <p class="page-subtitle">Manage enrolled students, academic semesters, and batch allocations</p>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnOpenAddModal">
+          <span>➕ Add New Student</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="card" style="margin-bottom: 1.25rem;">
+      <div class="card-body" style="padding: 1rem 1.25rem;">
+        <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+          <div style="display: flex; gap: 0.75rem; align-items: center; flex: 1; min-width: 280px; flex-wrap: wrap;">
+            <!-- Live Search Input -->
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input 
+                type="text" 
+                id="studentSearchInput" 
+                class="form-input search-input" 
+                placeholder="Search by Roll No or Student Name..."
+                autocomplete="off"
+              >
+            </div>
+
+            <!-- Semester Filter -->
+            <select class="form-select" id="semesterFilter" style="max-width: 170px;" aria-label="Filter Semester">
+              <option value="">All Semesters</option>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+              <option value="5">Semester 5</option>
+              <option value="6">Semester 6</option>
+              <option value="7">Semester 7</option>
+              <option value="8">Semester 8</option>
+            </select>
+
+            <!-- Batch Filter -->
+            <select class="form-select" id="batchFilter" style="max-width: 150px;" aria-label="Filter Batch">
+              <option value="">All Batches</option>
+            </select>
+          </div>
+
+          <!-- Tally Counter -->
+          <div id="studentTallyBadge" class="tally-pill tally-total">
+            <span>Showing:</span>
+            <strong id="studentCountText">0 students</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Table Card -->
+    <div class="card">
+      <div class="table-responsive">
+        <table class="data-table" id="studentsTable">
+          <thead>
+            <tr>
+              <th style="width: 120px;">Roll No</th>
+              <th>Full Name</th>
+              <th style="width: 120px;">Semester</th>
+              <th style="width: 130px;">Batch</th>
+              <th style="width: 160px;">Contact No</th>
+              <th style="width: 140px; text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody">
+            <tr>
+              <td colspan="6" class="loading-container">
+                <span class="spinner"></span>
+                <span>Loading student roster...</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add / Edit Student Modal -->
+  <div class="modal-overlay" id="studentModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Add New Student</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="studentForm" novalidate>
+        <div class="modal-body">
+          <!-- Inline Error Banner -->
+          <div id="studentModalError" style="display: none; background-color: var(--status-danger-bg); color: var(--status-danger-text); border: 1px solid var(--status-danger-border); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.875rem;"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputRollNo">Roll Number <span style="color: var(--status-danger);">*</span></label>
+            <input 
+              type="text" 
+              id="inputRollNo" 
+              class="form-input" 
+              placeholder="e.g. A01 or CS2026-001" 
+              required
+              autocomplete="off"
+            >
+            <small style="color: var(--text-muted); font-size: 0.75rem;">Unique alphanumeric identifier (letters, numbers, hyphens allowed).</small>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputFullName">Full Name <span style="color: var(--status-danger);">*</span></label>
+            <input 
+              type="text" 
+              id="inputFullName" 
+              class="form-input" 
+              placeholder="e.g. Rohit S. Deshmukh" 
+              required
+              autocomplete="off"
+            >
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="inputSemester">Semester <span style="color: var(--status-danger);">*</span></label>
+              <select id="inputSemester" class="form-select" required>
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5" selected>Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inputBatchId">Batch <span style="color: var(--status-danger);">*</span></label>
+              <input 
+                type="text" 
+                id="inputBatchId" 
+                class="form-input" 
+                placeholder="e.g. Batch-A" 
+                value="Batch-A"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="inputContactNo">Contact Number (Optional)</label>
+            <input 
+              type="tel" 
+              id="inputContactNo" 
+              class="form-input" 
+              placeholder="e.g. 9822011001"
+            >
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveStudent">
+            <span id="saveBtnText">Save Student</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteConfirmModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-header" style="border-bottom-color: var(--status-danger-border);">
+        <h2 class="modal-title" style="color: var(--status-danger);">Confirm Deletion</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 0.75rem;">
+          Are you sure you want to delete student <strong id="deleteStudentName">--</strong> (<code id="deleteRollNo">--</code>)?
+        </p>
+        <div style="background-color: var(--status-danger-bg); color: var(--status-danger-text); padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.8125rem;">
+          ⚠️ <strong>Warning:</strong> All attendance logs associated with this student will be permanently deleted from the database.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">
+          <span>Delete Student</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="/js/students.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Attendance — AttendEase</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Global Navigation Header -->
+  <header class="app-header"></header>
+
+  <!-- Main Application Wrapper -->
+  <main class="main-wrapper">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Daily Attendance Entry</h1>
+        <p class="page-subtitle">Rapid single-click attendance marking with automated threshold updates</p>
+      </div>
+
+      <div class="header-actions">
+        <a href="/defaulters.html" class="btn btn-secondary">
+          <span>🚨 View Defaulters</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Course & Date Session Selector -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <div class="card-body" style="padding: 1.25rem 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; align-items: flex-end;">
+          <!-- Course Select -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="courseSelect">Select Course <span style="color: var(--status-danger);">*</span></label>
+            <select class="form-select" id="courseSelect" required>
+              <option value="">-- Choose Course --</option>
+            </select>
+          </div>
+
+          <!-- Date Picker -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="attendanceDatePicker">Attendance Date <span style="color: var(--status-danger);">*</span></label>
+            <input 
+              type="date" 
+              id="attendanceDatePicker" 
+              class="form-input" 
+              required
+            >
+          </div>
+
+          <!-- Session Status Indicator -->
+          <div style="display: flex; align-items: center; gap: 0.75rem; height: 42px;">
+            <div id="sessionStatusPill" class="tally-pill tally-total" style="font-size: 0.8125rem;">
+              <span>Session Status:</span>
+              <strong id="sessionStatusText">Ready</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session Notice Banner (Appears if already saved) -->
+    <div id="sessionNoticeBanner" style="display: none; padding: 0.875rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; font-size: 0.9375rem; align-items: center; justify-content: space-between;">
+      <div id="sessionNoticeText"></div>
+    </div>
+
+    <!-- Quick Action Controls & Live Search -->
+    <div class="card" style="margin-bottom: 1.25rem;">
+      <div class="card-body" style="padding: 1rem 1.25rem;">
+        <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+          <!-- Bulk Marking Actions -->
+          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <button class="btn btn-success" id="btnMarkAllPresent" title="Set all students to Present with 1 click">
+              <span>⚡ Mark All Present</span>
+            </button>
+            <button class="btn btn-secondary" id="btnMarkAllAbsent" title="Set all students to Absent">
+              <span>Mark All Absent</span>
+            </button>
+          </div>
+
+          <!-- Live Search Bar -->
+          <div class="search-box" style="flex: 1; max-width: 380px;">
+            <span class="search-icon">🔍</span>
+            <input 
+              type="text" 
+              id="studentSearchInput" 
+              class="form-input search-input" 
+              placeholder="Filter by Roll No or Student Name..."
+              autocomplete="off"
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance Roster Table -->
+    <div class="card">
+      <div class="table-responsive">
+        <table class="data-table" id="attendanceTable">
+          <thead>
+            <tr>
+              <th style="width: 120px;">Roll No</th>
+              <th>Student Name</th>
+              <th style="width: 130px;">Semester</th>
+              <th style="width: 130px;">Batch</th>
+              <th style="width: 220px; text-align: center;">Attendance Status</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTableBody">
+            <tr>
+              <td colspan="5" class="loading-container">
+                <span class="spinner"></span>
+                <span>Select a course to load student roster...</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sticky Bottom Action Bar -->
+    <div class="sticky-action-bar" id="stickyActionBar">
+      <div class="sticky-action-inner">
+        <!-- Live Counters -->
+        <div class="tally-summary">
+          <div class="tally-pill tally-total">
+            <span>Total:</span>
+            <strong id="tallyTotal">30</strong>
+          </div>
+          <div class="tally-pill tally-present">
+            <span>✓ Present:</span>
+            <strong id="tallyPresent">0</strong>
+          </div>
+          <div class="tally-pill tally-absent">
+            <span>✕ Absent:</span>
+            <strong id="tallyAbsent">0</strong>
+          </div>
+          <div id="saveStateBadge" class="badge" style="background-color: var(--bg-subtle); color: var(--text-muted); font-size: 0.75rem;">
+            UNSAVED
+          </div>
+        </div>
+
+        <!-- Sticky Save Button -->
+        <button class="btn btn-primary btn-lg" id="btnSaveAttendance">
+          <span id="saveBtnIcon">💾</span>
+          <span id="saveBtnText">Save Attendance</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="/js/attendance.js"></script>
+</body>
+</html>

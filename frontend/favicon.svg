@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#grad)"/>
+  <!-- Clipboard Body -->
+  <rect x="14" y="18" width="36" height="38" rx="6" fill="#FFFFFF"/>
+  <!-- Clipboard Clip -->
+  <rect x="24" y="12" width="16" height="8" rx="3" fill="#93C5FD"/>
+  <!-- Checkmark -->
+  <path d="M22 36 L29 43 L42 27" fill="none" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

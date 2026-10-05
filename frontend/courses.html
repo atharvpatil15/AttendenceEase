@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Management — AttendEase</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Global Navigation Header -->
+  <header class="app-header"></header>
+
+  <!-- Main Application Wrapper -->
+  <main class="main-wrapper">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Course Management</h1>
+        <p class="page-subtitle">Departmental subjects, assigned faculty members, and attendance delivery stats</p>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnOpenAddCourseModal">
+          <span>➕ Add New Course</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <div class="card-body" style="padding: 1rem 1.25rem;">
+        <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+          <div class="search-box" style="flex: 1; max-width: 440px;">
+            <span class="search-icon">🔍</span>
+            <input 
+              type="text" 
+              id="courseSearchInput" 
+              class="form-input search-input" 
+              placeholder="Search courses by code, subject name, or faculty..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div id="courseTallyBadge" class="tally-pill tally-total">
+            <span>Registered Courses:</span>
+            <strong id="courseCountText">0 courses</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Course Cards Responsive Grid -->
+    <div class="course-grid" id="courseGrid">
+      <div style="grid-column: 1 / -1;" class="loading-container">
+        <span class="spinner"></span>
+        <span>Loading courses and attendance statistics...</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add / Edit Course Modal -->
+  <div class="modal-overlay" id="courseModal" role="dialog" aria-modal="true" aria-labelledby="modalCourseTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalCourseTitle">Register New Course</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="courseForm" novalidate>
+        <div class="modal-body">
+          <!-- Inline Error Banner -->
+          <div id="courseModalError" style="display: none; background-color: var(--status-danger-bg); color: var(--status-danger-text); border: 1px solid var(--status-danger-border); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.875rem;"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputCourseId">Course ID / Code <span style="color: var(--status-danger);">*</span></label>
+            <input 
+              type="text" 
+              id="inputCourseId" 
+              class="form-input" 
+              placeholder="e.g. CS301, CS306" 
+              required
+              autocomplete="off"
+              style="text-transform: uppercase;"
+            >
+            <small style="color: var(--text-muted); font-size: 0.75rem;">Unique departmental code (letters, numbers, hyphens allowed).</small>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputCourseName">Course / Subject Name <span style="color: var(--status-danger);">*</span></label>
+            <input 
+              type="text" 
+              id="inputCourseName" 
+              class="form-input" 
+              placeholder="e.g. Data Structures, Cloud Computing" 
+              required
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="inputFaculty">Faculty In Charge <span style="color: var(--status-danger);">*</span></label>
+            <input 
+              type="text" 
+              id="inputFaculty" 
+              class="form-input" 
+              placeholder="e.g. Prof. Dr. R. Deshmukh" 
+              required
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveCourse">
+            <span id="saveCourseBtnText">Save Course</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Course Confirmation Modal -->
+  <div class="modal-overlay" id="deleteCourseModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-header" style="border-bottom-color: var(--status-danger-border);">
+        <h2 class="modal-title" style="color: var(--status-danger);">Confirm Course Deletion</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 0.75rem;">
+          Are you sure you want to delete course <strong id="deleteCourseName">--</strong> (<code id="deleteCourseId">--</code>)?
+        </p>
+        <div style="background-color: var(--status-danger-bg); color: var(--status-danger-text); padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.8125rem;">
+          ⚠️ <strong>Cascading Deletion:</strong> All attendance sessions and logs recorded for this course will be permanently removed.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDeleteCourse">
+          <span>Delete Course</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="/js/courses.js"></script>
+</body>
+</html>

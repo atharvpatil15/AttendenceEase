@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AttendEase — Student Attendance Management System</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <!-- Modern Font Stack (Plus Jakarta Sans & Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Master Design System -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Global Navigation Header -->
+  <header class="app-header"></header>
+
+  <!-- Main Application Wrapper -->
+  <main class="main-wrapper">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Department Dashboard</h1>
+        <p class="page-subtitle" id="dashboardSubtext">Department of Computer Science & IT — Real-Time Academic Intelligence</p>
+      </div>
+
+      <div class="header-actions">
+        <select class="form-select" id="courseFilter" style="min-width: 220px;" aria-label="Filter Course">
+          <option value="">All Courses Combined</option>
+        </select>
+        <a href="/attendance.html" class="btn btn-primary">
+          <span>⚡ Mark Today's Attendance</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="metric-grid" id="kpiGrid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Total Enrolled</span>
+          <div class="metric-icon-wrap metric-icon-blue">👥</div>
+        </div>
+        <div class="metric-value" id="kpiTotalStudents">--</div>
+        <div class="metric-subtext">Registered Department Students</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Lectures Conducted</span>
+          <div class="metric-icon-wrap metric-icon-blue">📚</div>
+        </div>
+        <div class="metric-value" id="kpiLectures">--</div>
+        <div class="metric-subtext">Total Classroom Sessions</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Class Attendance Avg</span>
+          <div class="metric-icon-wrap metric-icon-green">📊</div>
+        </div>
+        <div class="metric-value" id="kpiClassAvg">--%</div>
+        <div class="metric-subtext">Overall Departmental Attendance</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Defaulters (&lt;75%)</span>
+          <div class="metric-icon-wrap metric-icon-red">🚨</div>
+        </div>
+        <div class="metric-value" id="kpiDefaulters" style="color: var(--status-danger);">--</div>
+        <div class="metric-subtext">Critical Attention Required</div>
+      </div>
+    </div>
+
+    <!-- Quick Action Launchpad -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Quick Action Launchpad</h2>
+        <span class="badge badge-safe">Academic Year 2026-27</span>
+      </div>
+      <div class="card-body">
+        <div class="launchpad-grid">
+          <a href="/attendance.html" class="launchpad-tile launchpad-tile-primary">
+            <div class="launchpad-icon">⚡</div>
+            <div>
+              <div class="launchpad-title">Mark Attendance</div>
+              <div class="launchpad-desc">1-Click rapid roster entry &amp; status toggles</div>
+            </div>
+          </a>
+
+          <a href="/defaulters.html" class="launchpad-tile" style="border-left: 3px solid var(--status-danger);">
+            <div class="launchpad-icon" style="background: var(--status-danger-bg); color: var(--status-danger);">🚨</div>
+            <div>
+              <div class="launchpad-title" style="color: var(--status-danger);">Defaulter Registry</div>
+              <div class="launchpad-desc">Students &lt; 75% threshold &amp; warning notices</div>
+            </div>
+          </a>
+
+          <a href="/students.html" class="launchpad-tile">
+            <div class="launchpad-icon" style="background: var(--primary-light); color: var(--primary);">👥</div>
+            <div>
+              <div class="launchpad-title">Student Roster</div>
+              <div class="launchpad-desc">Manage enrollments, batches &amp; contacts</div>
+            </div>
+          </a>
+
+          <a href="/reports.html" class="launchpad-tile">
+            <div class="launchpad-icon" style="background: var(--bg-subtle); color: var(--text-main);">📑</div>
+            <div>
+              <div class="launchpad-title">Reports &amp; Analytics</div>
+              <div class="launchpad-desc">Student/course summaries &amp; CSV export</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Courses Overview Table -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Registered Academic Courses</h2>
+        <a href="/courses.html" class="btn btn-sm btn-secondary">Manage Courses &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table" id="coursesTable">
+          <thead>
+            <tr>
+              <th style="width: 130px;">Course ID</th>
+              <th>Course Name</th>
+              <th>Faculty In Charge</th>
+              <th style="width: 110px; text-align: center;">Enrolled</th>
+              <th style="width: 120px; text-align: center;">Conducted</th>
+              <th style="width: 120px; text-align: center;">Class Avg %</th>
+              <th style="width: 140px; text-align: center;">Defaulters</th>
+              <th style="width: 120px; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="coursesTableBody">
+            <tr>
+              <td colspan="8" class="loading-container">
+                <span class="spinner"></span>
+                <span>Loading active departmental courses...</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" aria-live="polite"></div>
+
+  <!-- Client-Side Modules -->
+  <script type="module">
+    import api from '/js/api.js';
+    import { renderNavigation, showToast, initModals, formatPercentage, getStatusBadge, escapeHtml } from '/js/ui.js';
+
+    // Render Navigation with Dashboard active
+    renderNavigation('dashboard');
+    initModals();
+
+    const courseFilter = document.getElementById('courseFilter');
+    const coursesTableBody = document.getElementById('coursesTableBody');
+
+    // Load Courses into dropdown
+    async function loadCourseDropdown() {
+      try {
+        const res = await api.courses.getAll();
+        if (res.success && res.data) {
+          res.data.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.course_id;
+            opt.textContent = `${c.course_id} — ${c.course_name}`;
+            courseFilter.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // Load Dashboard Metrics
+    async function loadDashboardMetrics(courseId = '') {
+      try {
+        const res = await api.analytics.getDashboard(courseId);
+        if (res.success && res.data) {
+          const d = res.data;
+          document.getElementById('kpiTotalStudents').textContent = d.total_students;
+          document.getElementById('kpiLectures').textContent = d.lectures_conducted;
+          document.getElementById('kpiClassAvg').textContent = formatPercentage(d.average_class_attendance);
+          document.getElementById('kpiDefaulters').textContent = d.defaulter_count;
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // Load Course Summary Table
+    async function loadCourseTable() {
+      try {
+        const res = await api.reports.getCourses();
+        if (res.success && res.data) {
+          if (res.data.length === 0) {
+            coursesTableBody.innerHTML = `
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                  No courses registered yet.
+                </td>
+              </tr>
+            `;
+            return;
+          }
+
+          coursesTableBody.innerHTML = res.data.map(c => `
+            <tr>
+              <td>
+                <span class="course-badge">${escapeHtml(c.course_id)}</span>
+              </td>
+              <td>
+                <div style="font-weight: 600; color: var(--text-main);">${escapeHtml(c.course_name)}</div>
+              </td>
+              <td>
+                <span style="color: var(--text-muted); font-size: 0.875rem;">👨‍🏫 ${escapeHtml(c.faculty_in_charge)}</span>
+              </td>
+              <td style="text-align: center; font-weight: 600;">${c.total_enrolled}</td>
+              <td style="text-align: center;">
+                <span class="badge" style="background: var(--bg-subtle); color: var(--text-main);">
+                  ${c.lectures_conducted} ${c.lectures_conducted === 1 ? 'session' : 'sessions'}
+                </span>
+              </td>
+              <td style="text-align: center;">
+                <span style="font-family: var(--font-display); font-weight: 800; color: ${c.lectures_conducted > 0 && c.average_attendance >= 75 ? 'var(--status-safe-text)' : 'var(--text-main)'};">
+                  ${formatPercentage(c.average_attendance)}
+                </span>
+              </td>
+              <td style="text-align: center;">
+                ${c.defaulters > 0 
+                  ? `<span class="badge badge-defaulter"><span class="badge-dot"></span> ${c.defaulters} Students</span>`
+                  : (c.lectures_conducted > 0 
+                      ? `<span class="badge badge-safe"><span class="badge-dot"></span> 0 Students</span>` 
+                      : `<span style="font-size: 0.8125rem; color: var(--text-light);">None</span>`
+                    )
+                }
+              </td>
+              <td style="text-align: right;">
+                <a href="/attendance.html?course_id=${encodeURIComponent(c.course_id)}" class="btn btn-sm btn-primary">
+                  ⚡ Mark
+                </a>
+              </td>
+            </tr>
+          `).join('');
+        }
+      } catch (err) {
+        coursesTableBody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--status-danger); padding: 2rem;">
+              Failed to load courses report. ${err.message}
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Filter change handler
+    courseFilter.addEventListener('change', (e) => {
+      loadDashboardMetrics(e.target.value);
+    });
+
+    // Initialize Page
+    loadCourseDropdown();
+    loadDashboardMetrics();
+    loadCourseTable();
+  </script>
+</body>
+</html>

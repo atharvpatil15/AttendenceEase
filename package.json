@@ -1,0 +1,20 @@
+{
+  "name": "attendease",
+  "version": "1.0.0",
+  "description": "AttendEase: Student Attendance Management System with Automated Percentage Calculation",
+  "type": "module",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "seed": "node backend/services/db.js --seed",
+    "test": "npm --prefix backend test",
+    "install:all": "npm --prefix backend install"
+  },
+  "keywords": [
+    "attendance",
+    "management",
+    "education"
+  ],
+  "author": "AttendEase",
+  "license": "ISC"
+}

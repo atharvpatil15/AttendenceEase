@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Department Reports — AttendEase</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Global Navigation Header -->
+  <header class="app-header"></header>
+
+  <!-- Main Application Wrapper -->
+  <main class="main-wrapper">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Departmental Reports &amp; Analytics</h1>
+        <p class="page-subtitle">Academic audits, NAAC accreditation records, and term-end examination clearance</p>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnExportCsv">
+          <span>📥 Export to CSV</span>
+        </button>
+        <button class="btn btn-secondary" id="btnPrintReport">
+          <span>🖨️ Print Report</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabbed Navigation -->
+    <div class="tab-nav">
+      <button class="tab-btn active" id="tabStudentBtn" data-target="tabStudentPanel">
+        <span>👥 Student-Wise Report</span>
+      </button>
+      <button class="tab-btn" id="tabCourseBtn" data-target="tabCoursePanel">
+        <span>📚 Course-Wise Summary</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: Student-Wise Report Panel -->
+    <div id="tabStudentPanel" class="tab-panel">
+      <!-- Toolbar Filters -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div class="card-body" style="padding: 1rem 1.25rem;">
+          <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex: 1; min-width: 300px; flex-wrap: wrap;">
+              <!-- Course Filter -->
+              <select class="form-select" id="studentReportCourseFilter" style="max-width: 240px;" aria-label="Select Course">
+                <option value="">All Courses Combined</option>
+              </select>
+
+              <!-- Live Search Input -->
+              <div class="search-box" style="max-width: 320px;">
+                <span class="search-icon">🔍</span>
+                <input 
+                  type="text" 
+                  id="studentReportSearchInput" 
+                  class="form-input search-input" 
+                  placeholder="Filter student or roll no..."
+                  autocomplete="off"
+                >
+              </div>
+
+              <!-- Defaulters Only Checkbox Switch -->
+              <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 600; cursor: pointer; color: var(--status-danger-text); background-color: var(--status-danger-bg); padding: 0.5rem 0.875rem; border-radius: var(--radius-sm); border: 1px solid var(--status-danger-border);">
+                <input type="checkbox" id="chkDefaultersOnly" style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--status-danger);">
+                <span>Show Defaulters Only (&lt; 75%)</span>
+              </label>
+            </div>
+
+            <!-- Tally -->
+            <div id="studentReportTally" class="tally-pill tally-total">
+              <span>Roster Records:</span>
+              <strong id="studentReportTallyText">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Card -->
+      <div class="card">
+        <div class="table-responsive">
+          <table class="data-table" id="studentReportTable">
+            <thead>
+              <tr>
+                <th style="width: 110px;">Roll No</th>
+                <th>Student Name</th>
+                <th style="width: 150px; text-align: center;">Total Lectures</th>
+                <th style="width: 120px; text-align: center;">Attended</th>
+                <th style="width: 120px; text-align: center;">Absent</th>
+                <th style="width: 130px; text-align: center;">Percentage</th>
+                <th style="width: 140px; text-align: center;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="studentReportTableBody">
+              <tr>
+                <td colspan="7" class="loading-container">
+                  <span class="spinner"></span>
+                  <span>Generating student attendance matrix...</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Course-Wise Report Panel (Hidden by default) -->
+    <div id="tabCoursePanel" class="tab-panel" style="display: none;">
+      <!-- Toolbar Filters -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div class="card-body" style="padding: 1rem 1.25rem;">
+          <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+            <div class="search-box" style="max-width: 440px;">
+              <span class="search-icon">🔍</span>
+              <input 
+                type="text" 
+                id="courseReportSearchInput" 
+                class="form-input search-input" 
+                placeholder="Search courses by code, name, or faculty..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div id="courseReportTally" class="tally-pill tally-total">
+              <span>Courses:</span>
+              <strong id="courseReportTallyText">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Card -->
+      <div class="card">
+        <div class="table-responsive">
+          <table class="data-table" id="courseReportTable">
+            <thead>
+              <tr>
+                <th style="width: 120px;">Course ID</th>
+                <th>Course / Subject Name</th>
+                <th>Faculty In Charge</th>
+                <th style="width: 140px; text-align: center;">Total Enrolled</th>
+                <th style="width: 150px; text-align: center;">Conducted Sessions</th>
+                <th style="width: 140px; text-align: center;">Class Avg %</th>
+                <th style="width: 150px; text-align: center;">Defaulter Count</th>
+              </tr>
+            </thead>
+            <tbody id="courseReportTableBody">
+              <tr>
+                <td colspan="7" class="loading-container">
+                  <span class="spinner"></span>
+                  <span>Generating departmental course summary...</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="/js/reports.js"></script>
+</body>
+</html>
