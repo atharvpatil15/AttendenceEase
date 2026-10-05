@@ -1,9 +1,9 @@
 @echo off
-title AttendEase - Student Attendance Management System
+title AttendEase - Student Attendance Management System (Next.js)
 color 0A
 
 echo =======================================================
-echo          AttendEase Attendance Management System
+echo          AttendEase Next.js Attendance System
 echo =======================================================
 echo.
 echo [*] Checking Node.js environment...
@@ -17,9 +17,9 @@ if %errorlevel% neq 0 (
 )
 
 echo [*] Checking project dependencies...
-if not exist "backend\node_modules\" (
-    echo [*] Installing backend dependencies...
-    call npm run install:all
+if not exist "node_modules\" (
+    echo [*] Installing dependencies...
+    call npm install
     if %errorlevel% neq 0 (
         color 0C
         echo [ERROR] Dependency installation failed!
@@ -28,7 +28,7 @@ if not exist "backend\node_modules\" (
     )
 )
 
-echo [*] Initializing database and starting server...
+echo [*] Starting Next.js Production Server...
 echo [*] Web Application will be available at: http://localhost:5000
 echo.
 

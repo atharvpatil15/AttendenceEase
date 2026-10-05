@@ -1,20 +1,28 @@
 {
   "name": "attendease",
   "version": "1.0.0",
-  "description": "AttendEase: Student Attendance Management System with Automated Percentage Calculation",
+  "description": "AttendEase: Student Attendance Management System in Next.js with Automated Percentage Calculation",
   "type": "module",
   "scripts": {
-    "start": "node backend/server.js",
-    "dev": "node --watch backend/server.js",
-    "seed": "node backend/services/db.js --seed",
-    "test": "npm --prefix backend test",
-    "install:all": "npm --prefix backend install"
+    "dev": "next dev -p 5000",
+    "build": "next build",
+    "start": "next start -p 5000",
+    "seed": "node -e \"import('./lib/db.js').then(m => { m.resetAndSeed(); console.log('🌱 Database seeded successfully.'); })\"",
+    "test": "node --test tests/calculator.test.js tests/next-e2e.test.js",
+    "test:unit": "node --test tests/calculator.test.js",
+    "test:legacy": "npm --prefix backend test"
   },
   "keywords": [
     "attendance",
     "management",
+    "nextjs",
     "education"
   ],
   "author": "AttendEase",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "next": "^16.2.6",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  }
 }

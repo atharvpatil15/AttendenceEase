@@ -9,12 +9,21 @@ yarn-error.log*
 .env.local
 .env.*.local
 
-# Database files
+# Next.js build outputs
+.next/
+out/
+build/
+dist/
+
+# Database & runtime files
 *.sqlite
 *.sqlite3
 *.db
+*.db-shm
+*.db-wal
 backend/data/*.sqlite
 backend/data/*.db
+database/*.db*
 
 # OS generated files
 .DS_Store
